@@ -39,7 +39,7 @@
 //     const afterParen = line.substring(line.lastIndexOf(")"));
 //     if (!afterParen.includes(":")) {
 //       logClaireException("ClairePlugin", 0, `Missing return type: ${filePath}`);
-//       // throw new Error(`[ClaireX] .claire validation failed`);
+//       // throw new Error(`[ClaireX] .cx validation failed`);
 //       process.exit(1);
 //     }
 //   }

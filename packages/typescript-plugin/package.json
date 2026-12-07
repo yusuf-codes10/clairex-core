@@ -1,7 +1,7 @@
 {
     "name": "@clairex/typescript-plugin",
     "version": "0.1.0",
-    "description": "TypeScript Language Service Plugin for .claire file resolution",
+    "description": "TypeScript Language Service Plugin for .cx file resolution",
     "main": "dist/index.js",
     "scripts": {
         "build": "tsc -p ./tsconfig.json"

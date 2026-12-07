@@ -23,7 +23,7 @@ function init(modules: { typescript: typeof ts }): ts.server.PluginModule {
             if (!fileName.endsWith('.cx')) return prior;
 
             const sf = info.languageService.getProgram()?.getSourceFile(fileName);
-            return sf ? [...prior, ...claireDiagnostics(tsModule, sf)] : prior;
+            return sf ? [...prior, ...cxDiagnostics(tsModule, sf)] : prior;
         };
 
         return proxy;

@@ -428,10 +428,10 @@ These are known architectural issues that need solving in upcoming tasks.
 ### Problem 4: Global Error Handling ✅ SOLVED
 ~~No try/catch in `fetch` handler.~~ ClaireException + try/catch now handles all thrown errors globally. Intentional throws return their typed response, unknown errors return generic 500.
 
-### Problem 5: `.claire` Import Resolution in VS Code ✅ SOLVED
+### Problem 5: `.cx` Import Resolution in VS Code ✅ SOLVED
 **Branch:** `5-claire-extension`
 
-~~TypeScript's module resolver does not recognize `.claire` as a valid file extension.~~ Solved via `@clairex/typescript-plugin` — a TypeScript Language Service Plugin that patches `resolveModuleNameLiterals` on the language service host. When TypeScript encounters a `.claire` import, the plugin resolves the path manually (using `path.resolve` + `sys.fileExists`) and returns it with `extension: ts.Extension.Ts`. TypeScript reads the file as TypeScript — full types, no `any`, no generated files.
+~~TypeScript's module resolver does not recognize `.cx` as a valid file extension.~~ Solved via `@clairex/typescript-plugin` — a TypeScript Language Service Plugin that patches `resolveModuleNameLiterals` on the language service host. When TypeScript encounters a `.cx` import, the plugin resolves the path manually (using `path.resolve` + `sys.fileExists`) and returns it with `extension: ts.Extension.Ts`. TypeScript reads the file as TypeScript — full types, no `any`, no generated files.
 
 ---
 
@@ -1036,13 +1036,13 @@ dist/
 **What to do:**
 - Consider evolving `ClaireHandler` from a type alias to a class
 - Could enable typed handler signatures that connect to validator output
-- May integrate with the .claire extension for compile-time enforcement
+- May integrate with the .cx extension for compile-time enforcement
 
-**Done when:** Decision made and implemented — either class-based handlers or remains as type alias with .claire enforcement.
+**Done when:** Decision made and implemented — either class-based handlers or remains as type alias with .cx enforcement.
 
 ---
 
-### Task 40: Bun.plugin — .claire File Extension (Experimental) ✅
+### Task 40: Bun.plugin — .cx File Extension (Experimental) ✅
 **Commits:** `28d01a9`, `626ab60`, `5129a51`, `51f5de6`, `a43b2a8`, `6d9bfc9`, `20b0090`, `22c090a`, `1bc93e3`, `75d00d0`, `cec778d`, `181a7bf`, `ad88640`, `c5786fe`, `80e1f03`, `0409798`
 **Branch:** `5-claire-extension`
 **Status:** Experimental — 2 rules working, 2 rules stubbed
@@ -1050,26 +1050,26 @@ dist/
 **What was done:**
 - Implemented `claire-loader` Bun.plugin in `src/plugin/claire-loader.ts`
 - Registered via `bunfig.toml` with `preload = ["@clairex/core/plugin"]` — intercepted before runtime
-- Plugin hooks into `build.onLoad` with `filter: /\.claire$/` — any `.claire` file is caught
+- Plugin hooks into `build.onLoad` with `filter: /\.cx$/` — any `.cx` file is caught
 - On load: reads file text → validates against ClaireX rules → passes through with `loader: "ts"` if valid
-- Added `.vscode/settings.json`: `"files.associations": { "*.claire": "typescript" }` — VS Code treats `.claire` as TypeScript (syntax highlighting, IntelliSense)
+- Added `.vscode/settings.json`: `"files.associations": { "*.cx": "typescript" }` — VS Code treats `.cx` as TypeScript (syntax highlighting, IntelliSense)
 - Exported `validate()` function for potential reuse in testing/tooling
 
 **Rules implemented:**
 
 | Rule | What it checks | Status |
 |------|----------------|--------|
-| Rule 1: Export a class | `.claire` files must export a class (named or default). Regex: `/^\s*export\s+(default\s+)?class\s+\w+/m` | ✅ Working |
+| Rule 1: Export a class | `.cx` files must export a class (named or default). Regex: `/^\s*export\s+(default\s+)?class\s+\w+/m` | ✅ Working |
 | Rule 2: Explicit return types | Every method with an access modifier (`private`, `public`, `protected`, `override`) must declare a return type after `)`. Skips constructors. | ✅ Working |
 | Rule 3: Validator usage guard | `c.valid<T>()` used without a ClaireValidator on the route → reject | ⬜ Stubbed |
 | Rule 4: Explicit parameter types | All method parameters must have explicit type annotations | ⬜ Stubbed |
 
 **How it works:**
 ```
-.claire file imported/required
+.cx file imported/required
     │
     ▼
-Bun.plugin intercepts (onLoad, filter: /\.claire$/)
+Bun.plugin intercepts (onLoad, filter: /\.cx$/)
     │
     ▼
 Read file contents as text
@@ -1089,10 +1089,10 @@ Bun treats it as TypeScript from here on
 - Rule 1 uses `throw new Error()` — different from Rule 2 (will be unified later)
 - Method detection uses access modifier regex (`/^\s*(private|public|protected|override)\s/`) — only checks methods you explicitly declare, ignores shorthand or undecorated functions
 - Constructor is explicitly skipped (constructors don't have return types)
-- `.claire` files are TypeScript under the hood — the extension is a ClaireX convention that triggers stricter compile-time rules
+- `.cx` files are TypeScript under the hood — the extension is a ClaireX convention that triggers stricter compile-time rules
 - `bunfig.toml` preload means users never need to import the plugin manually — it's always active
 
-**What `.claire` files give you (vs plain `.ts`):**
+**What `.cx` files give you (vs plain `.ts`):**
 - Enforced structure: must be a class export
 - Enforced explicitness: all methods must declare return types
 - Future: validator usage guards, parameter type enforcement
@@ -1132,11 +1132,11 @@ The template shipped differs from the plan above, deliberately:
 | `app.ts` | `src/index.ts` | matches the docs and the `dev` script |
 | `middlewares/` | omitted | the template demonstrates one resource; an empty folder teaches nothing |
 | — | `src/types/user.ts` | the type is half the story — `valid<T>()` needs something to be generic over |
-| — | `bunfig.toml` | the `.claire` loader is required, so it cannot be left to the user |
+| — | `bunfig.toml` | the `.cx` loader is required, so it cannot be left to the user |
 
 Final template: `bunfig.toml`, `tsconfig.json`, `package.json`, `README.md`, `_gitignore`,
-and `src/` containing `index.ts`, `types/user.ts`, `keys/user.key.claire`,
-`validators/user.validator.claire`. Every `.claire` file in the template passes the
+and `src/` containing `index.ts`, `types/user.ts`, `keys/user.key.cx`,
+`validators/user.validator.cx`. Every `.cx` file in the template passes the
 loader's own rules.
 
 ---
@@ -1163,22 +1163,22 @@ loader's own rules.
 | Demo video | ⬜ outstanding |
 
 The docs were written as a task-oriented user guide with the API reference separated:
-getting-started, guides, `.claire` files, concepts, api. See Task 49 for the submission
+getting-started, guides, `.cx` files, concepts, api. See Task 49 for the submission
 preparation that followed.
 
 ---
 
-### Task 43: @clairex/typescript-plugin — .claire Import Resolution ✅
+### Task 43: @clairex/typescript-plugin — .cx Import Resolution ✅
 **Commits:** `0ebb771`, `be7c6c8`, `112ef50`, `590063e`, `92e06b1`, `e1e88f7`, `ae9b017`, `cd3704b`, `7cf8fd7`, `ea087d5`, `c91e428`, `2783ceb`, `3313619`
 **Branch:** `5-claire-extension`
 
 **What was done:**
-- Built `@clairex/typescript-plugin` — a TypeScript Language Service Plugin that resolves `.claire` imports in VS Code
+- Built `@clairex/typescript-plugin` — a TypeScript Language Service Plugin that resolves `.cx` imports in VS Code
 - Lives in `packages/typescript-plugin/` within the monorepo (own `package.json`, own build, publishable independently)
 - Hooks into `resolveModuleNameLiterals` on the TS language service host
-- For `.claire` imports that TypeScript can't resolve: manually resolves the path using `path.resolve()` + `typescript.sys.fileExists()`
+- For `.cx` imports that TypeScript can't resolve: manually resolves the path using `path.resolve()` + `typescript.sys.fileExists()`
 - Returns resolved files with `extension: typescript.Extension.Ts` — TypeScript reads them as TypeScript
-- Zero transformation needed — `.claire` files ARE valid TypeScript, just with a different extension
+- Zero transformation needed — `.cx` files ARE valid TypeScript, just with a different extension
 - Inspired by `typescript-svelte-plugin` architecture (researched Svelte/Vue/Volar source code)
 
 **File structure:**
@@ -1197,13 +1197,13 @@ packages/
 
 **How it works:**
 ```
-.claire import encountered by TypeScript
+.cx import encountered by TypeScript
     │
     ▼
 Plugin intercepts via patched resolveModuleNameLiterals()
     │
     ▼
-Is it a .claire import? AND did TypeScript fail to resolve it?
+Is it a .cx import? AND did TypeScript fail to resolve it?
     │ YES
     ▼
 path.resolve(containingDir, moduleName) → absolute path
@@ -1215,7 +1215,7 @@ typescript.sys.fileExists(resolvedPath) → true?
 Return { resolvedFileName, extension: ts.Extension.Ts, isExternalLibraryImport: false }
     │
     ▼
-TypeScript reads the .claire file as TypeScript — full types flow
+TypeScript reads the .cx file as TypeScript — full types flow
 ```
 
 **Key code (`module-loader.ts`):**
@@ -1263,7 +1263,7 @@ function resolveClaireModule(typescript: typeof ts, moduleName: string, containi
 }
 ```
 
-2. `tsconfig.json` (any project using `.claire` files):
+2. `tsconfig.json` (any project using `.cx` files):
 ```json
 {
     "compilerOptions": {
@@ -1291,13 +1291,13 @@ function resolveClaireModule(typescript: typeof ts, moduleName: string, containi
 **Lessons learned (debugging):**
 - TypeScript plugins CANNOT use relative paths — must be a package name found in `node_modules`
 - VS Code's bundled TS does NOT search the project's `node_modules` for plugins — must select workspace TS
-- `ts.resolveModuleName()` doesn't find `.claire` files even with custom sys — TypeScript has hardcoded extension lists
+- `ts.resolveModuleName()` doesn't find `.cx` files even with custom sys — TypeScript has hardcoded extension lists
 - Manual `path.resolve()` + `fileExists()` is the correct approach (skip TS resolution entirely)
 - Files excluded from `tsconfig.json` don't get plugin treatment — `example/` needed its own tsconfig
 - Bun workspaces require `"workspace:*"` in devDependencies to create the symlink
 
 **What this gives users:**
-- ✅ `.claire` imports resolve with full types in VS Code
+- ✅ `.cx` imports resolve with full types in VS Code
 - ✅ No red "Cannot find module" errors
 - ✅ No `any` type anywhere — full type safety maintained
 - ✅ No generated declaration files, no artifacts
@@ -1307,7 +1307,7 @@ function resolveClaireModule(typescript: typeof ts, moduleName: string, containi
 
 **Future (Phase 2 & 3):**
 - Wrap in a VS Code extension (`contributes.typescriptServerPlugins`) for auto-loading without manual tsconfig entry
-- Custom `.claire` file icon
+- Custom `.cx` file icon
 - Custom diagnostics from `validate()` rules
 - Snippets for ClaireKey, ClaireValidator, ClaireMiddleware
 - VS Code Marketplace listing
@@ -1315,42 +1315,42 @@ function resolveClaireModule(typescript: typeof ts, moduleName: string, containi
 ---
 
 ### Task 44: VS Code Extension — clairex-vscode ✅ SUPERSEDED BY TASK 48
-**Relates to:** Task 43 (TypeScript plugin), Task 40 (.claire extension)
+**Relates to:** Task 43 (TypeScript plugin), Task 40 (.cx extension)
 **Dependencies:** Task 43
 **Status:** Built as planned, then revised — see Task 48
 
-> **Note:** this task was implemented as written, but the plan below turned out to be wrong in one important way: registering `.claire` as its own language ID *prevented* TypeScript from providing language features. Task 48 documents the correction. Kept here for the design trail.
+> **Note:** this task was implemented as written, but the plan below turned out to be wrong in one important way: registering `.cx` as its own language ID *prevented* TypeScript from providing language features. Task 48 documents the correction. Kept here for the design trail.
 
 **What this is:**
-A VS Code extension that wraps the existing `@clairex/typescript-plugin` and provides zero-config `.claire` file support. Currently, users need to manually configure `.vscode/settings.json`, `tsconfig.json`, and select workspace TypeScript. The extension eliminates all manual setup.
+A VS Code extension that wraps the existing `@clairex/typescript-plugin` and provides zero-config `.cx` file support. Currently, users need to manually configure `.vscode/settings.json`, `tsconfig.json`, and select workspace TypeScript. The extension eliminates all manual setup.
 
 **What the extension replaces:**
 
 | Feature | Currently handled by | Extension would handle it |
 |---|---|---|
-| Syntax highlighting for `.claire` | `files.associations` in `.vscode/settings.json` | ✅ Auto — no user config needed |
+| Syntax highlighting for `.cx` | `files.associations` in `.vscode/settings.json` | ✅ Auto — no user config needed |
 | Use workspace TypeScript | `typescript.tsdk` in `.vscode/settings.json` | ✅ Auto — contributes the TS plugin directly |
 | Load the TS plugin | Manual `tsconfig.json` entry | ✅ Auto via `contributes.typescriptServerPlugins` |
-| Custom `.claire` file icon | ❌ Not possible without extension | ✅ Yes — file icon themes |
+| Custom `.cx` file icon | ❌ Not possible without extension | ✅ Yes — file icon themes |
 | Snippets | ❌ Not available | ✅ `clairekey`, `clairevalidator`, etc. |
 | ClaireX diagnostics | ❌ Only at runtime | ✅ Inline editor warnings |
 
 **What to do:**
 - Create a VS Code extension package (separate folder in `packages/` or own repo)
 - `package.json` with `contributes.typescriptServerPlugins` referencing `@clairex/typescript-plugin`
-- `contributes.languages` — register `.claire` as a language ID
+- `contributes.languages` — register `.cx` as a language ID
 - `contributes.grammars` — inherit TypeScript grammar (TextMate scope)
-- `contributes.iconThemes` or `contributes.icons` — custom `.claire` file icon
+- `contributes.iconThemes` or `contributes.icons` — custom `.cx` file icon
 - `contributes.snippets` — ClaireKey, ClaireValidator, ClaireMiddleware boilerplate
 - Publish to VS Code Marketplace or distribute as `.vsix`
 
 **User experience after installing the extension:**
 1. Install `clairex-vscode` from marketplace
-2. Open a project with `.claire` files
+2. Open a project with `.cx` files
 3. Everything works — syntax highlighting, import resolution, file icon, snippets
 4. No `.vscode/settings.json` edits, no `tsconfig.json` plugin entry needed
 
-**Done when:** Extension installable via `.vsix`, `.claire` files have their own icon, imports resolve without manual config.
+**Done when:** Extension installable via `.vsix`, `.cx` files have their own icon, imports resolve without manual config.
 
 ---
 
@@ -1364,9 +1364,9 @@ The original design required **one validator class per action**. A resource with
 ```
 validators/
 └── users/
-    ├── postValidator.claire      ← create shape
-    ├── patchValidator.claire     ← update shape
-    └── putValidator.claire       ← replace shape
+    ├── postValidator.cx      ← create shape
+    ├── patchValidator.cx     ← update shape
+    └── putValidator.cx       ← replace shape
 ```
 
 That is not solving the problem ClaireX set out to solve — it is Zod's schema-per-action model rewritten as classes. More ceremony, same file explosion.
@@ -1548,7 +1548,7 @@ Note the object is **not** destructured up front — destructuring discards the 
 - **Naming:** `patched<T>()` over `partial<T>()` — `partial` was already taken by the validator's schema transform, and reusing it across two layers with different meanings would confuse more than the symmetry helped.
 - Follows the established ClaireX pattern: middleware writes, handler reads, guard throws with a hint if the pairing is wrong — same as `c.valid<T>()` (Task 30) and `c.auth<T>()` (Task 33).
 
-**Future candidate — Rule 5 for the `.claire` plugin:** *`c.valid<T>()` in a handler registered on a PATCH route is a violation.* Both the route registration and the handler live in the same file, so it is the same correlation technique Rule 3 needs. That would move this from a runtime guard to a load-time rejection.
+**Future candidate — Rule 5 for the `.cx` plugin:** *`c.valid<T>()` in a handler registered on a PATCH route is a violation.* Both the route registration and the handler live in the same file, so it is the same correlation technique Rule 3 needs. That would move this from a runtime guard to a load-time rejection.
 
 ---
 
@@ -1610,26 +1610,26 @@ override rules(): ValidationSchema {
 
 ---
 
-### Task 48: VS Code Extension — `.claire` as First-Class TypeScript ✅
+### Task 48: VS Code Extension — `.cx` as First-Class TypeScript ✅
 **Commits:** `eafc4c2`, `d4512ff`, `c2fa151`, `463ec27`
 **Relates to:** Task 44, Task 43
 
 **The problem:**
-The extension registered `.claire` as its own language ID:
+The extension registered `.cx` as its own language ID:
 
 ```json
-"languages": [{ "id": "claire", "extensions": [".claire"], ... }],
-"grammars":  [{ "language": "claire", "scopeName": "source.claire", ... }]
+"languages": [{ "id": "claire", "extensions": [".cx"], ... }],
+"grammars":  [{ "language": "claire", "scopeName": "source.cx", ... }]
 ```
 
-Its grammar inherited `source.ts`, so syntax highlighting worked — but **that was all.** VS Code's built-in TypeScript extension only provides language features for documents whose language is `typescript`/`javascript`. A custom language ID excluded `.claire` from every one of them: no IntelliSense inside the file, no hover types, no go-to-definition, no rename, no quick fixes, no formatting.
+Its grammar inherited `source.ts`, so syntax highlighting worked — but **that was all.** VS Code's built-in TypeScript extension only provides language features for documents whose language is `typescript`/`javascript`. A custom language ID excluded `.cx` from every one of them: no IntelliSense inside the file, no hover types, no go-to-definition, no rename, no quick fixes, no formatting.
 
 Imports resolved (that happens inside the TypeScript program, driven by other files) but the editing experience was hollow.
 
-**The realisation:** you cannot have both a custom language ID *and* full TypeScript features. They are mutually exclusive. Since a `.claire` file **is** TypeScript, TypeScript should own it.
+**The realisation:** you cannot have both a custom language ID *and* full TypeScript features. They are mutually exclusive. Since a `.cx` file **is** TypeScript, TypeScript should own it.
 
 **What was done:**
-- Removed `contributes.languages` — nothing competes with TypeScript for `.claire` documents any more
+- Removed `contributes.languages` — nothing competes with TypeScript for `.cx` documents any more
 - Removed `contributes.grammars` — TypeScript's own grammar handles highlighting
 - Removed `contributes.iconThemes` — replaced by a Material Icon Theme clone (see below)
 - Added `contributes.configurationDefaults` — ships the required settings so users configure nothing
@@ -1642,7 +1642,7 @@ Imports resolved (that happens inside the TypeScript program, driven by other fi
         { "name": "@clairex/typescript-plugin", "enableForWorkspaceTypeScriptVersions": true }
     ],
     "configurationDefaults": {
-        "files.associations": { "*.claire": "typescript" },
+        "files.associations": { "*.cx": "typescript" },
         "material-icon-theme.files.customClones": [
             { "name": "claire", "base": "typescript", "color": "#722f37", "fileExtensions": ["claire"] }
         ]
@@ -1655,10 +1655,10 @@ Imports resolved (that happens inside the TypeScript program, driven by other fi
 
 **Before vs after:**
 
-| Feature | Custom language ID | `.claire` as TypeScript |
+| Feature | Custom language ID | `.cx` as TypeScript |
 |---------|-------------------|------------------------|
 | Syntax highlighting | ✅ (inherited grammar) | ✅ (TypeScript's own) |
-| `.claire` import resolution | ✅ (TS plugin) | ✅ (TS plugin) |
+| `.cx` import resolution | ✅ (TS plugin) | ✅ (TS plugin) |
 | IntelliSense / autocomplete | ❌ | ✅ |
 | Hover types | ❌ | ✅ |
 | Go to definition / rename | ❌ | ✅ |
@@ -1668,12 +1668,12 @@ Imports resolved (that happens inside the TypeScript program, driven by other fi
 | User configuration required | some | **none** |
 
 **On the icon — a genuine VS Code limitation:**
-There is no API to add a single file icon to an existing icon theme. Shipping `iconThemes` meant users had to *switch* to "ClaireX Icons", losing their own theme — and since the theme defined only `.claire`, every other file rendered blank. The workaround is a Material Icon Theme clone: a wine-coloured (`#722f37`) TypeScript icon mapped to `.claire`, shipped via `configurationDefaults` so it applies automatically without replacing anyone's theme. It also matches the wine terminal banner, giving ClaireX one consistent colour identity across editor and console.
+There is no API to add a single file icon to an existing icon theme. Shipping `iconThemes` meant users had to *switch* to "ClaireX Icons", losing their own theme — and since the theme defined only `.cx`, every other file rendered blank. The workaround is a Material Icon Theme clone: a wine-coloured (`#722f37`) TypeScript icon mapped to `.cx`, shipped via `configurationDefaults` so it applies automatically without replacing anyone's theme. It also matches the wine terminal banner, giving ClaireX one consistent colour identity across editor and console.
 
 **Design decisions:**
 - **`configurationDefaults` over documentation.** Settings the extension can apply itself should never be the user's job. Users can still override them.
 - **Declarative over programmatic.** With no `main`, there is no bundle to build, no activation lifecycle, and one less thing to break on repackage.
-- **Convention accepted:** `.claire` files are TypeScript to the editor, and ClaireX's extra rules are enforced by the Bun loader at run time (Task 40). Two enforcement layers, one language.
+- **Convention accepted:** `.cx` files are TypeScript to the editor, and ClaireX's extra rules are enforced by the Bun loader at run time (Task 40). Two enforcement layers, one language.
 
 **Packaging notes (hard-won):**
 - `vsce` walks up into the monorepo root because of `"workspaces"` in the root `package.json`, pulling in ~1700 unrelated files and failing on `extension/../../tsconfig.json`. Workaround: copy the extension folder outside the repo and package from there.
@@ -1682,7 +1682,7 @@ There is no API to add a single file icon to an existing icon theme. Shipping `i
 - TypeScript rejects **relative paths** in `compilerOptions.plugins` — a plugin must be referenced by package name and be resolvable from `node_modules`.
 - VS Code must use the **workspace** TypeScript (`typescript.tsdk`, or "TypeScript: Select TypeScript Version → Use Workspace Version") for a project-local plugin to load at all. Its bundled TypeScript never searches the project's `node_modules`.
 
-**Result:** `.claire` files behave exactly like `.ts` files in the editor, with a distinct wine icon, and every ClaireX-specific rule still enforced at load time. Zero configuration — no `.vscode/settings.json`, no `tsconfig.json` plugin entry.
+**Result:** `.cx` files behave exactly like `.ts` files in the editor, with a distinct wine icon, and every ClaireX-specific rule still enforced at load time. Zero configuration — no `.vscode/settings.json`, no `tsconfig.json` plugin entry.
 
 ---
 
@@ -1701,7 +1701,7 @@ treating it as all-rights-reserved while `create-clairex` declared MIT — the t
 getting-started paths, usage, configuration, testing, how Kiro was used, costs and limits,
 editor support, attribution, license. Covers all nine required submission items.
 
-An audit pass then caught: two malformed links rendering as literal text, a `.claire`
+An audit pass then caught: two malformed links rendering as literal text, a `.cx`
 import path missing its extension, a `bunfig.toml` fence tagged as bash, and two missing
 required sections (attribution, license). Getting Started was moved above the reference
 sections so setup instructions come first.
@@ -1783,7 +1783,7 @@ Hono-like approach.
 | 37 | Params Encapsulation — Solved | ✅ Done |
 | 38 | Sub-Exceptions — Scratched | ✅ Done |
 | 39 | Typed Handler Enforcement | ⬜ Pending |
-| 40 | Bun.plugin — .claire Extension | ✅ Experimental (2 rules working) |
+| 40 | Bun.plugin — .cx Extension | ✅ Experimental (2 rules working) |
 | 41 | CLI Scaffolding — create-clairex | ✅ Done |
 | 42 | Documentation & Submission | ⚠️ Video outstanding |
 | 43 | @clairex/typescript-plugin — Import Resolution | ✅ Done (solves Problem 5) |
@@ -1791,5 +1791,5 @@ Hono-like approach.
 | 45 | ClaireValidator — One Validator Per Resource | ✅ Done |
 | 46 | ClaireContext — `patched<T>()` & Silent PATCH Bug | ✅ Done |
 | 47 | ValidationRule — `immutable` Flag | ✅ Done |
-| 48 | VS Code Extension — .claire as First-Class TypeScript | ✅ Done |
+| 48 | VS Code Extension — .cx as First-Class TypeScript | ✅ Done |
 | 49 | Submission Preparation | ✅ Done |

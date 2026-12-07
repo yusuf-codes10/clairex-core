@@ -34,7 +34,7 @@ new ClaireX().listen();
 
 - **ClaireKey (5 in 1)** Controller, router group, module, middleware scope, and plugin in a single class. A key owns its prefix, routes, handlers, and scoped middleware; `unlock()` mounts all of it at once. Routes are never defined on the app.
 
-- **`.claire` files** An optional file extension: TypeScript with two extra rules enforced when the file loads. It must export a class, and methods declared with `private`, `public`, `protected`, or `override` must declare an explicit return type. Break either and the process stops before the server starts, a violation is an error, not a warning.
+- **`.cx` files** An optional file extension: TypeScript with two extra rules enforced when the file loads. It must export a class, and methods declared with `private`, `public`, `protected`, or `override` must declare an explicit return type. Break either and the process stops before the server starts, a violation is an error, not a warning.
 
 ## Quick Start
 
@@ -48,14 +48,14 @@ Full documentation: [clairex-docs.vercel.app](https://clairex-docs.vercel.app/)
 
 ## Configuration
 
-`bunfig.toml` required if you use `.claire` files:
+`bunfig.toml` required if you use `.cx` files:
 
 ```toml
 # root
 preload = ["@clairex/core/plugin"]
 ```
 
-Without this, Bun parses `.claire` files with no loader and their exports come back empty. You get `Export named 'userKey' not found`, which doesn't hint at the cause. Plain `.ts` files need no configuration.
+Without this, Bun parses `.cx` files with no loader and their exports come back empty. You get `Export named 'userKey' not found`, which doesn't hint at the cause. Plain `.ts` files need no configuration.
 
 `tsconfig.json` ClaireX expects strict, explicit typing:
 
@@ -73,15 +73,15 @@ Without this, Bun parses `.claire` files with no loader and their exports come b
 
 `noImplicitOverride` matters. ClaireX relies on `override` being explicit when you extend its classes.
 
-Imports of `.claire` files must include the extension: `./keys/user.key.claire`.
+Imports of `.cx` files must include the extension: `./keys/user.key.cx`.
 
 ## Editor Support (Optional)
 
-ClaireX ships a **VS Code extension** that teaches the editor about `.claire`
-files, it resolves `.claire` imports and gives them full TypeScript language
+ClaireX ships a **VS Code extension** that teaches the editor about `.cx`
+files, it resolves `.cx` imports and gives them full TypeScript language
 support (autocomplete, go-to-definition, inline errors).
 
-This is optional. `.claire` files run correctly without it; only the editing
+This is optional. `.cx` files run correctly without it; only the editing
 experience changes.
 
 The extension is bundled in this repo as a `.vsix`. From a clone of

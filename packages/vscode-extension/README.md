@@ -49,11 +49,11 @@ Found a bug or have an idea? [Open an issue](https://github.com/yusuf-codes10/cl
 
 ### 0.2.0
 
-- Files now use the `.cx` extension instead of `.claire`.
+- Files now use the `.cx` extension instead of `.cx`.
 
 ### 0.1.0
 
-- First release with `.claire` file support, snippets and the TypeScript plugin.
+- First release with `.cx` file support, snippets and the TypeScript plugin.
 
 ## License
 

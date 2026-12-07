@@ -119,7 +119,7 @@ Each throws with a hint if the required middleware never ran, or if the wrong ac
 
 **Delivered:** `ClaireHandler` is a type alias — `(c: ClaireContext) => Response | Promise<Response>`. TypeScript enforces that every handler returns a Response.
 
-**Outstanding:** it is not generic over params/query/body, so a handler cannot declare the shape it expects and have that checked against its validator. Whether `ClaireHandler` becomes a class remains an open decision (Task 39). Rule 2 of the `.claire` loader partially covers the intent by rejecting methods without explicit return types at load time.
+**Outstanding:** it is not generic over params/query/body, so a handler cannot declare the shape it expects and have that checked against its validator. Whether `ClaireHandler` becomes a class remains an open decision (Task 39). Rule 2 of the `.cx` loader partially covers the intent by rejecting methods without explicit return types at load time.
 
 ---
 
@@ -182,46 +182,46 @@ The extension points that do exist:
 - **ClaireKey** — mountable resource units
 - **ClaireMiddleware** — extend and override `before()` / `after()`
 - **ClaireValidator** — extend and override `rules()`
-- **Bun.plugin** — the `.claire` file loader
+- **Bun.plugin** — the `.cx` file loader
 
 ---
 
-### US-11: Custom File Extension (`.claire`) ✅
+### US-11: Custom File Extension (`.cx`) ✅
 **As a** developer
 **I want** a file extension that enforces ClaireX's rules
 **So that** invalid code is rejected before it ever runs
 
 **Acceptance Criteria:**
-- `.claire` files are loaded through a Bun.plugin
-- Every `.claire` file must export a class
+- `.cx` files are loaded through a Bun.plugin
+- Every `.cx` file must export a class
 - Every method with an access modifier must declare an explicit return type
 - A violation stops the process — invalid code never runs
 - Registered by the consumer via one line in `bunfig.toml`
 
-**Delivered:** `@clairex/core/plugin` — a Bun.plugin with an `onLoad` hook filtering `.claire$`. Rules 1 and 2 enforced; Rules 3 (validator usage) and 4 (explicit parameter types) are stubbed for future work.
+**Delivered:** `@clairex/core/plugin` — a Bun.plugin with an `onLoad` hook filtering `.cx$`. Rules 1 and 2 enforced; Rules 3 (validator usage) and 4 (explicit parameter types) are stubbed for future work.
 
-**Known limitation:** only files that are actually imported get validated. An orphan `.claire` file is never checked, because load-time validation only fires on load.
+**Known limitation:** only files that are actually imported get validated. An orphan `.cx` file is never checked, because load-time validation only fires on load.
 
 **Note:** this was originally listed as a non-goal for the hackathon. It was promoted to a core deliverable during development — it turned out to be the framework's most distinctive feature.
 
 ---
 
-### US-12: Editor Support for `.claire` ✅
+### US-12: Editor Support for `.cx` ✅
 **As a** developer
-**I want** `.claire` files to behave exactly like `.ts` files in my editor
+**I want** `.cx` files to behave exactly like `.ts` files in my editor
 **So that** using a custom extension costs me nothing in tooling
 
 **Acceptance Criteria:**
-- `.claire` imports resolve with full types — no `any`, no generated declaration files
-- Full TypeScript language features inside `.claire` files (IntelliSense, hover, go-to-definition, rename, formatting)
+- `.cx` imports resolve with full types — no `any`, no generated declaration files
+- Full TypeScript language features inside `.cx` files (IntelliSense, hover, go-to-definition, rename, formatting)
 - Visually distinguishable from `.ts` in the file explorer
 - Zero manual configuration for the user
 
 **Delivered:**
-- `@clairex/typescript-plugin` — a TypeScript Language Service Plugin patching `resolveModuleNameLiterals` so `.claire` imports resolve as TypeScript
-- `clairex-vscode` — ships the plugin plus `configurationDefaults` that hand `.claire` files to TypeScript and register a wine-coloured Material Icon Theme clone
+- `@clairex/typescript-plugin` — a TypeScript Language Service Plugin patching `resolveModuleNameLiterals` so `.cx` imports resolve as TypeScript
+- `clairex-vscode` — ships the plugin plus `configurationDefaults` that hand `.cx` files to TypeScript and register a wine-coloured Material Icon Theme clone
 
-**Rejected approaches:** a `declare module "*.claire"` wildcard (resolves to `any`, violates the explicit-typing principle) and auto-generated `.d.claire.ts` files (fragile, produces artifacts, goes stale).
+**Rejected approaches:** a `declare module "*.cx"` wildcard (resolves to `any`, violates the explicit-typing principle) and auto-generated `.d.cx.ts` files (fragile, produces artifacts, goes stale).
 
 **Outstanding:** editor diagnostics. ClaireX rule violations appear only at load time in the terminal, not as inline squiggles. The shared rules layer needed for this was prototyped and rolled back — deferred rather than shipped half-working.
 
@@ -237,7 +237,7 @@ The extension points that do exist:
 - Generated project includes the `bunfig.toml` preload line, a strict `tsconfig.json`, and a working resource
 - The example demonstrates the framework's distinctive features
 
-**Delivered:** `create-clairex` — copies a template containing a `users` resource with a key, a validator, and a type. The template exercises `valid<T>()`, `patched<T>()`, and the `immutable` flag, and its `.claire` files pass the loader's own rules.
+**Delivered:** `create-clairex` — copies a template containing a `users` resource with a key, a validator, and a type. The template exercises `valid<T>()`, `patched<T>()`, and the `immutable` flag, and its `.cx` files pass the loader's own rules.
 
 **Why this matters:** the missing `bunfig.toml` preload line produces the error *"Export named X not found"*, which gives no hint about the actual cause. Scaffolding removes the framework's sharpest onboarding edge.
 
@@ -252,7 +252,7 @@ The extension points that do exist:
 - Params and query validation (body only)
 - Nested route groups
 - Response streaming
-- Editor diagnostics for `.claire` rule violations (load-time enforcement only)
+- Editor diagnostics for `.cx` rule violations (load-time enforcement only)
 
 ---
 
@@ -270,6 +270,6 @@ The extension points that do exist:
 | US-8 Typed Error Handling | ✅ | One class, no subclasses by design |
 | US-9 Route Groups | ✅ | Via ClaireKey; no nesting |
 | US-10 Plugin System | ✅ | Reframed — ClaireKey is the plugin |
-| US-11 `.claire` Extension | ✅ | Rules 1–2 of 4 |
+| US-11 `.cx` Extension | ✅ | Rules 1–2 of 4 |
 | US-12 Editor Support | ✅ | Resolution + full TS features; no diagnostics |
 | US-13 Project Scaffolding | ✅ | `bun create clairex` |

@@ -68,8 +68,8 @@ ClaireX is a class-based, explicitly-typed web framework for Bun. Everything is 
 
 ─── Tooling (separate packages) ────────────────────
 
-    @clairex/core/plugin        — Bun.plugin loader for .claire files
-    @clairex/typescript-plugin  — resolves .claire imports in the editor
+    @clairex/core/plugin        — Bun.plugin loader for .cx files
+    @clairex/typescript-plugin  — resolves .cx imports in the editor
     clairex-vscode              — VS Code extension (zero-config setup)
     create-clairex              — project scaffolding CLI
 ```
@@ -366,19 +366,19 @@ ClaireX has a visual identity in the terminal:
 
 ClaireLogger is auto-registered as the first global middleware — zero config logging by default.
 
-The same wine (`#722f37`) is used for the `.claire` file icon in the editor, giving ClaireX one colour identity across console and IDE.
+The same wine (`#722f37`) is used for the `.cx` file icon in the editor, giving ClaireX one colour identity across console and IDE.
 
 ---
 
-## The `.claire` File Extension
+## The `.cx` File Extension
 
-`.claire` files are TypeScript with additional rules enforced at **load time** by a Bun plugin.
+`.cx` files are TypeScript with additional rules enforced at **load time** by a Bun plugin.
 
 ```
-.claire file imported
+.cx file imported
     │
     ▼
-Bun.plugin onLoad (filter: /\.claire$/)
+Bun.plugin onLoad (filter: /\.cx$/)
     │
     ▼
 read contents → validate against ClaireX rules
@@ -402,19 +402,19 @@ Registered via the consumer's `bunfig.toml`:
 preload = ["@clairex/core/plugin"]
 ```
 
-**Enforcement is load-time, not editor-time.** Only files that are actually imported get validated — an orphan `.claire` file is never checked. The trade-off is deliberate: the loader is a hard gate that refuses to run invalid code.
+**Enforcement is load-time, not editor-time.** Only files that are actually imported get validated — an orphan `.cx` file is never checked. The trade-off is deliberate: the loader is a hard gate that refuses to run invalid code.
 
 ---
 
 ## Editor Tooling
 
-TypeScript's module resolver does not recognise `.claire`, so `import { X } from './y.claire'` fails in the editor even though Bun resolves it fine at runtime.
+TypeScript's module resolver does not recognise `.cx`, so `import { X } from './y.cx'` fails in the editor even though Bun resolves it fine at runtime.
 
-**Solution:** `@clairex/typescript-plugin`, a TypeScript Language Service Plugin that patches `resolveModuleNameLiterals` — resolving `.claire` paths manually and returning them with `extension: ts.Extension.Ts`. Same approach Volar (Vue) and `typescript-svelte-plugin` use, but simpler: `.claire` files are already valid TypeScript, so no transformation or virtual-file layer is needed.
+**Solution:** `@clairex/typescript-plugin`, a TypeScript Language Service Plugin that patches `resolveModuleNameLiterals` — resolving `.cx` paths manually and returning them with `extension: ts.Extension.Ts`. Same approach Volar (Vue) and `typescript-svelte-plugin` use, but simpler: `.cx` files are already valid TypeScript, so no transformation or virtual-file layer is needed.
 
-The `clairex-vscode` extension ships that plugin plus `configurationDefaults`, so `.claire` files are handed to TypeScript (`files.associations`) and get the full editing experience — IntelliSense, hover, go-to-definition, rename, formatting — with zero user configuration.
+The `clairex-vscode` extension ships that plugin plus `configurationDefaults`, so `.cx` files are handed to TypeScript (`files.associations`) and get the full editing experience — IntelliSense, hover, go-to-definition, rename, formatting — with zero user configuration.
 
-**A custom language ID was tried first and rejected:** it gave syntax highlighting but excluded `.claire` from every TypeScript language feature, because VS Code's TypeScript extension only serves documents whose language is `typescript`. Since `.claire` *is* TypeScript, TypeScript should own it.
+**A custom language ID was tried first and rejected:** it gave syntax highlighting but excluded `.cx` from every TypeScript language feature, because VS Code's TypeScript extension only serves documents whose language is `typescript`. Since `.cx` *is* TypeScript, TypeScript should own it.
 
 ---
 
@@ -441,7 +441,7 @@ clairex-core/                     ← monorepo
 │   │   ├── cors.ts               — ClaireCors
 │   │   └── jwt.ts                — ClaireJWT
 │   ├── utils/util.ts             — ClaireUtil (public static helpers)
-│   ├── plugin/claire-loader.ts   — Bun.plugin for .claire files
+│   ├── plugin/claire-loader.ts   — Bun.plugin for .cx files
 │   └── index.ts                  — barrel export
 └── packages/
     ├── typescript-plugin/        → @clairex/typescript-plugin
@@ -456,8 +456,8 @@ clairex-core/                     ← monorepo
 | Package | Scope | Purpose |
 |---------|-------|---------|
 | `@clairex/core` | scoped | The framework |
-| `@clairex/typescript-plugin` | scoped | Resolves `.claire` imports in the editor |
-| `clairex-vscode` | `.vsix` | Zero-config `.claire` editing support |
+| `@clairex/typescript-plugin` | scoped | Resolves `.cx` imports in the editor |
+| `clairex-vscode` | `.vsix` | Zero-config `.cx` editing support |
 | `create-clairex` | unscoped | `bun create clairex my-app` |
 
 `@clairex/core` exposes two entry points:
@@ -491,17 +491,17 @@ All problems identified during design have been solved:
 | 2 | Params assigned publicly after context creation | Context created after route matching, params passed at construction; `_params` private with getter only |
 | 3 | Middleware was global only | Three levels: global, key, route — onion model at each |
 | 4 | No global error handling | try/catch in `fetch` + ClaireException |
-| 5 | `.claire` imports unresolved in the editor | `@clairex/typescript-plugin` patches module resolution |
+| 5 | `.cx` imports unresolved in the editor | `@clairex/typescript-plugin` patches module resolution |
 | 6 | Silent field erasure on PATCH | `patched<T>()` returns `Partial<T>`; unsafe assignment no longer compiles |
 
 ---
 
 ## Planned (Post-Hackathon)
 
-- Rules 3 and 4 for the `.claire` loader (validator usage, explicit parameter types)
+- Rules 3 and 4 for the `.cx` loader (validator usage, explicit parameter types)
 - Rule 5 candidate: `c.valid<T>()` on a PATCH route rejected at load time
-- Editor diagnostics — surface `.claire` rule violations as inline squiggles rather than load-time only
-- `.claire` support in Material Icon Theme upstream (custom icon rather than a recoloured clone)
+- Editor diagnostics — surface `.cx` rule violations as inline squiggles rather than load-time only
+- `.cx` support in Material Icon Theme upstream (custom icon rather than a recoloured clone)
 - Nested objects, arrays, enums, and custom refinements in ClaireValidator
 - Error accumulation in ClaireValidator (currently fails on the first error)
 - Pre-built exception subclasses and additional middlewares

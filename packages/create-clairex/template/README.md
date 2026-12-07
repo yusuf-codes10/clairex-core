@@ -47,13 +47,13 @@ curl -X PATCH http://localhost:3000/users/1 \
 src/
 ├── index.ts                          the app — unlock keys, start the server
 ├── types/user.ts                     compile-time shape
-├── keys/user.key.claire              routes + handlers for one resource
-└── validators/user.validator.claire  runtime shape — one validator per resource
+├── keys/user.key.cx              routes + handlers for one resource
+└── validators/user.validator.cx  runtime shape — one validator per resource
 ```
 
-## `.claire` files
+## `.cx` files
 
-`.claire` files are TypeScript with extra rules enforced at load time: every file
+`.cx` files are TypeScript with extra rules enforced at load time: every file
 must export a class, and every method must declare an explicit return type. A
 violation stops the process before the server starts.
 
@@ -63,12 +63,12 @@ This requires the loader, registered in `bunfig.toml`:
 preload = ["@clairex/core/plugin"]
 ```
 
-**Do not remove that line** — without it, `.claire` files are parsed with no loader
+**Do not remove that line** — without it, `.cx` files are parsed with no loader
 and their exports will not be found.
 
 ### Editor support
 
-For `.claire` files to behave like `.ts` in VS Code (IntelliSense, hover, go-to-definition),
+For `.cx` files to behave like `.ts` in VS Code (IntelliSense, hover, go-to-definition),
 install the ClaireX extension. It is optional — the framework runs fine without it.
 
 ## Validation
