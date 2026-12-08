@@ -14,29 +14,29 @@ Server starts on `http://localhost:3000`.
 ## Try it
 
 ```bash
-# list users
-curl http://localhost:3000/users
+# list puppets
+curl http://localhost:3000/puppets
 
-# one user
-curl http://localhost:3000/users/1
+# one puppet
+curl http://localhost:3000/puppets/1
 
 # create — every field required
-curl -X POST http://localhost:3000/users \
+curl -X POST http://localhost:3000/puppets \
   -H "Content-Type: application/json" \
-  -d '{"id":3,"name":"Ada","age":36}'
+  -d '{"id":6,"name":"Pedro","color":"Blue","species":"Parrot","catchphrase":"Squawk first, ask later."}'
 
 # validation failure — name too short
-curl -X POST http://localhost:3000/users \
+curl -X POST http://localhost:3000/puppets \
   -H "Content-Type: application/json" \
-  -d '{"id":4,"name":"Ad","age":36}'
+  -d '{"id":7,"name":"Pe","color":"Blue","species":"Parrot","catchphrase":"Squawk first, ask later."}'
 
 # partial update — only the fields you send
-curl -X PATCH http://localhost:3000/users/1 \
+curl -X PATCH http://localhost:3000/puppets/1 \
   -H "Content-Type: application/json" \
-  -d '{"age":24}'
+  -d '{"color":"Green"}'
 
 # immutable field rejected on PATCH
-curl -X PATCH http://localhost:3000/users/1 \
+curl -X PATCH http://localhost:3000/puppets/1 \
   -H "Content-Type: application/json" \
   -d '{"id":99}'
 ```
@@ -45,10 +45,10 @@ curl -X PATCH http://localhost:3000/users/1 \
 
 ```
 src/
-├── index.ts                          the app — unlock keys, start the server
-├── types/user.ts                     compile-time shape
-├── keys/user.key.cx              routes + handlers for one resource
-└── validators/user.validator.cx  runtime shape — one validator per resource
+├── index.ts                              the app — unlock keys, start the server
+├── types/puppet.ts                       compile-time shape
+├── keys/puppet.key.cx                    routes + handlers for one resource
+└── validators/puppet.validator.cx        runtime shape — one validator per resource
 ```
 
 ## `.cx` files
@@ -84,8 +84,8 @@ One validator per resource. ClaireX adjusts enforcement based on the HTTP method
 Read the validated body with the accessor that matches the method:
 
 ```typescript
-const body  = c.valid<User>();      // POST/PUT — every field guaranteed
-const patch = c.patched<User>();    // PATCH — returns Partial<User>
+const body  = c.valid<Puppet>();      // POST/PUT — every field guaranteed
+const patch = c.patched<Puppet>();    // PATCH — returns Partial<Puppet>
 ```
 
 Using the wrong one throws immediately with a message naming the fix.

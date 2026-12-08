@@ -1,4 +1,4 @@
 import { ClaireX } from "@clairex/core";
-import { userKey } from "./keys/user.key.cx";
+import { puppetKey } from "./keys/puppet.key.cx";
 
-new ClaireX(3000).unlock(new userKey()).listen();
+new ClaireX(3000).unlock(new puppetKey()).listen();

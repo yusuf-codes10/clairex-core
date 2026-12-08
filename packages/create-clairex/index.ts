@@ -91,7 +91,7 @@ ${dim}  Next steps:${reset}
     bun dev
 
 ${dim}  Your API will be running on http://localhost:3000${reset}
-${dim}  Try: curl http://localhost:3000/users${reset}
+${dim}  Try: curl http://localhost:3000/puppets${reset}
 `);
 };
 

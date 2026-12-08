@@ -10,12 +10,14 @@ import type { ValidationSchema } from "@clairex/core";
  *
  * Fields marked `immutable` are rejected on PATCH.
  */
-export class userValidator extends ClaireValidator {
+export class puppetValidator extends ClaireValidator {
   override rules(): ValidationSchema {
     return {
       id: { type: "number", required: true, immutable: true },
       name: { type: "string", required: true, min: 3, max: 50 },
-      age: { type: "number", required: true, min: 18 },
+      color: { type: "string", required: true, min: 3, max: 50 },
+      species: { type: "string", required: true, min: 3, max: 50 },
+      catchphrase: { type: "string", required: true, min: 8, max: 100 },
     };
   }
 }
