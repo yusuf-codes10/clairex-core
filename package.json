@@ -1,6 +1,6 @@
 {
   "name": "@clairex/core",
-  "description": "A class-based, explicitly-typed web framework for Bun. OOP-first, built-in validation, zero external dependencies",
+  "description": "A class-based, explicitly-typed web framework for Bun. OOP-first, built-in validation, zero third-party runtime dependencies",
   "version": "1.0.1",
   "license": "MIT",
   "type": "module",
@@ -24,7 +24,7 @@
     "oop",
     "validation",
     "class-based",
-    "zero-dependencies"
+    "no-third-party-dependencies"
   ],
   "files": [
     "dist"
