@@ -1,7 +1,7 @@
 {
   "name": "@clairex/core",
   "description": "A class-based, explicitly-typed web framework for Bun. OOP-first, built-in validation, zero third-party runtime dependencies",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "license": "MIT",
   "type": "module",
   "module": "dist/index.js",
@@ -37,20 +37,19 @@
     "./plugin": "./dist/plugin/claire-loader.js"
   },
   "scripts": {
-    "build": "rm -rf dist && bun build ./src/index.ts ./src/plugin/claire-loader.ts --outdir ./dist --target bun && bunx tsc -p tsconfig.build.json",
+    "build": "rm -rf dist && bun build ./src/index.ts ./src/plugin/claire-loader.ts --outdir ./dist --target bun --external typescript && bunx tsc -p tsconfig.build.json",
     "dev": "bun run src/index.ts",
     "test": "bun test",
-    "app": "bun run example/app.ts"
+    "app": "bun run example/app.ts",
+    "prepublishOnly": "bun run build"
   },
   "devDependencies": {
     "@types/bun": "latest",
-    "@clairex/typescript-plugin": "workspace:*"
+    "@clairex/typescript-plugin": "workspace:*",
+    "@clairex/rules": "workspace:*"
   },
   "peerDependencies": {
     "typescript": "^5"
-  },
-  "dependencies": {
-    "@clairex/rules": "^0.1.0"
   },
   "workspaces": [
     "packages/*"
