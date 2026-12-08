@@ -16,7 +16,7 @@
 
 
 
-ClaireX (claire, French for clear) is a class-based, explicitly-typed web framework for Bun. One class per resource, validation built in, three-level middleware and zero third-party runtime dependencies.
+ClaireX (claire, French for clear + X) is a class-based, explicitly-typed web framework for Bun. One class per resource, validation built in, three-level middleware and zero third-party runtime dependencies.
 
 ```ts
 import { ClaireX } from "@clairex/core";
