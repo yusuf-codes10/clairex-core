@@ -1,5 +1,5 @@
-import { ClaireValidator } from "@clairex/core";
-import type { ValidationSchema } from "@clairex/core";
+import type { ValidationSchema } from "../../src";
+import { ClaireValidator } from "../../src/core/validator";
 
 /**
  * One validator per resource — not one per action.
